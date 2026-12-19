@@ -1,0 +1,493 @@
+{
+  "name": "s04_ft_lowlr_v2",
+  "purpose": "Round 2 clean fine-tune from simreal_ft_lowlr_v1 with cleaned train_s04_v2 (40 imgs x2) + draft_boot_v2 (67 imgs x1); compare vs baseline on s02_unseen30.",
+  "generated_at": "2026-12-17T10:23:37.802876+00:00",
+  "experiment_sha256": "8f85933f7dee832af9943eaedb0f1a4a49e5fa8aa0f830a026438b24805be9f6",
+  "training": {
+    "command": [
+      "D:\\sorting\\smart-sorting\\vision\\scripts\\train_seg.py",
+      "--data",
+      "D:\\sorting\\smart-sorting\\dataset\\suites\\s04_ft_mix_v2\\data.yaml",
+      "--model",
+      "D:\\sorting\\smart-sorting\\runs\\experiments\\simreal_ft_lowlr_v1\\train\\weights\\best.pt",
+      "--project",
+      "D:\\sorting\\smart-sorting\\runs\\experiments\\s04_ft_lowlr_v2",
+      "--name",
+      "train",
+      "--epochs",
+      "25",
+      "--imgsz",
+      "640",
+      "--batch",
+      "8",
+      "--device",
+      "0",
+      "--threads",
+      "4",
+      "--workers",
+      "0",
+      "--cache",
+      "none",
+      "--seed",
+      "42",
+      "--lr0",
+      "0.00025",
+      "--patience",
+      "25",
+      "--warmup-epochs",
+      "2.0",
+      "--focused",
+      "--no-amp"
+    ],
+    "started_at": "2026-12-17T10:19:54.423345+00:00",
+    "finished_at": "2026-12-17T10:23:25.724594+00:00",
+    "best_sha256": "c0f0d80fbec099718e126fedc31d08cd66eb6d59fbfbebb05376636c36fca3ab",
+    "last_sha256": "4ed6d2dd21be03abfd67be6873dcc11099520f8b383455782d7d66be115228b9"
+  },
+  "candidates": {
+    "baseline_lowlr": {
+      "kind": "model",
+      "path": "runs/experiments/simreal_ft_lowlr_v1/train/weights/best.pt",
+      "model_sha256": "4e5feef1fab6d1e9e8829dfb1ced1d9480ade4a7fecdf473f9dc1491afb21d8d",
+      "settings": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "iou": 0.7,
+        "agnostic_nms": true,
+        "device": 0,
+        "retina_masks": true
+      }
+    },
+    "s04_ft_v2_best": {
+      "kind": "trained",
+      "path": "train/weights/best.pt",
+      "model_sha256": "c0f0d80fbec099718e126fedc31d08cd66eb6d59fbfbebb05376636c36fca3ab",
+      "settings": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "iou": 0.7,
+        "agnostic_nms": true,
+        "device": 0,
+        "retina_masks": true
+      }
+    }
+  },
+  "suites": {
+    "s02_unseen30": {
+      "dataset": "dataset/_peek/s02_unseen30",
+      "manifest_sha256": "5da7fdf34f34498c944e50706fe22539121c1ded9270ec0da07c1d134013da4f",
+      "rows": 30,
+      "role": "diagnostic"
+    }
+  },
+  "summaries": {
+    "baseline_lowlr": {
+      "s02_unseen30": {
+        "images": 30,
+        "instances": 313,
+        "strict_instance_score": 0.9076433121019108,
+        "missed_instances": 2,
+        "duplicate_detections": 0,
+        "spurious_detections": 1,
+        "false_positives_per_image": 0.03333333333333333,
+        "whole_scene_accuracy": 0.4,
+        "empty_images": 0,
+        "empty_images_with_detections": 0,
+        "empty_image_alarm_rate": null,
+        "boundary_iou_with_unmatched_zero": 0.7437600066910668,
+        "geometry": {
+          "matched_instances": 311,
+          "truth_instances": 313,
+          "unmatched_truth": 2,
+          "matched_mean_mask_iou": 0.9654649774392419,
+          "matched_mean_boundary_iou": 0.7485430292421347,
+          "boundary_iou_with_unmatched_zero": 0.7437600066910668,
+          "matched_mean_center_error_pixels": 0.8900903270608649,
+          "matched_p95_center_error_pixels": 2.1572007903724613,
+          "matched_mean_center_error_normalized": 0.001112612908826081
+        },
+        "per_class": {
+          "cylinder": {
+            "instances": 59,
+            "clean_correct": 58,
+            "clean_instance_accuracy": 0.9830508474576272,
+            "missed": 0
+          },
+          "cube": {
+            "instances": 53,
+            "clean_correct": 51,
+            "clean_instance_accuracy": 0.9622641509433962,
+            "missed": 0
+          },
+          "cuboid": {
+            "instances": 32,
+            "clean_correct": 29,
+            "clean_instance_accuracy": 0.90625,
+            "missed": 0
+          },
+          "tri_prism": {
+            "instances": 30,
+            "clean_correct": 23,
+            "clean_instance_accuracy": 0.7666666666666667,
+            "missed": 0
+          },
+          "pent_prism": {
+            "instances": 29,
+            "clean_correct": 20,
+            "clean_instance_accuracy": 0.6896551724137931,
+            "missed": 0
+          },
+          "hex_prism": {
+            "instances": 27,
+            "clean_correct": 25,
+            "clean_instance_accuracy": 0.9259259259259259,
+            "missed": 0
+          },
+          "cone": {
+            "instances": 29,
+            "clean_correct": 27,
+            "clean_instance_accuracy": 0.9310344827586207,
+            "missed": 2
+          },
+          "tetrahedron": {
+            "instances": 30,
+            "clean_correct": 29,
+            "clean_instance_accuracy": 0.9666666666666667,
+            "missed": 0
+          },
+          "sphere": {
+            "instances": 24,
+            "clean_correct": 23,
+            "clean_instance_accuracy": 0.9583333333333334,
+            "missed": 0
+          }
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            58,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            51,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            29,
+            1,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            23,
+            0,
+            0,
+            1,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            5,
+            20,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            25,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            27,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            29,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            23
+          ]
+        ],
+        "scores_by_threshold": {
+          "0.5": {
+            "strict_instance_score": 0.9076433121019108,
+            "missed_instances": 2,
+            "duplicate_detections": 0,
+            "spurious_detections": 1
+          }
+        },
+        "median_inference_seconds": 0.016642900000078953,
+        "groups": {}
+      }
+    },
+    "s04_ft_v2_best": {
+      "s02_unseen30": {
+        "images": 30,
+        "instances": 313,
+        "strict_instance_score": 0.8662420382165605,
+        "missed_instances": 2,
+        "duplicate_detections": 0,
+        "spurious_detections": 1,
+        "false_positives_per_image": 0.03333333333333333,
+        "whole_scene_accuracy": 0.23333333333333334,
+        "empty_images": 0,
+        "empty_images_with_detections": 0,
+        "empty_image_alarm_rate": null,
+        "boundary_iou_with_unmatched_zero": 0.757097092602763,
+        "geometry": {
+          "matched_instances": 311,
+          "truth_instances": 313,
+          "unmatched_truth": 2,
+          "matched_mean_mask_iou": 0.9666978615521035,
+          "matched_mean_boundary_iou": 0.7619658841950637,
+          "boundary_iou_with_unmatched_zero": 0.757097092602763,
+          "matched_mean_center_error_pixels": 0.8388766751413477,
+          "matched_p95_center_error_pixels": 2.25606832608078,
+          "matched_mean_center_error_normalized": 0.0010485958439266847
+        },
+        "per_class": {
+          "cylinder": {
+            "instances": 59,
+            "clean_correct": 59,
+            "clean_instance_accuracy": 1.0,
+            "missed": 0
+          },
+          "cube": {
+            "instances": 53,
+            "clean_correct": 52,
+            "clean_instance_accuracy": 0.9811320754716981,
+            "missed": 0
+          },
+          "cuboid": {
+            "instances": 32,
+            "clean_correct": 28,
+            "clean_instance_accuracy": 0.875,
+            "missed": 0
+          },
+          "tri_prism": {
+            "instances": 30,
+            "clean_correct": 16,
+            "clean_instance_accuracy": 0.5333333333333333,
+            "missed": 2
+          },
+          "pent_prism": {
+            "instances": 29,
+            "clean_correct": 17,
+            "clean_instance_accuracy": 0.5862068965517241,
+            "missed": 0
+          },
+          "hex_prism": {
+            "instances": 27,
+            "clean_correct": 25,
+            "clean_instance_accuracy": 0.9259259259259259,
+            "missed": 0
+          },
+          "cone": {
+            "instances": 29,
+            "clean_correct": 29,
+            "clean_instance_accuracy": 1.0,
+            "missed": 0
+          },
+          "tetrahedron": {
+            "instances": 30,
+            "clean_correct": 26,
+            "clean_instance_accuracy": 0.8666666666666667,
+            "missed": 0
+          },
+          "sphere": {
+            "instances": 24,
+            "clean_correct": 20,
+            "clean_instance_accuracy": 0.8333333333333334,
+            "missed": 0
+          }
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            59,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            52,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            28,
+            1,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            16,
+            0,
+            0,
+            3,
+            6,
+            0
+          ],
+          [
+            0,
+            0,
+            7,
+            4,
+            17,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            25,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            29,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            26,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            20
+          ]
+        ],
+        "scores_by_threshold": {
+          "0.5": {
+            "strict_instance_score": 0.8662420382165605,
+            "missed_instances": 2,
+            "duplicate_detections": 0,
+            "spurious_detections": 1
+          }
+        },
+        "median_inference_seconds": 0.015851699999984703,
+        "groups": {}
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "candidate": "s04_ft_v2_best",
+      "baseline": "baseline_lowlr",
+      "suite": "s02_unseen30",
+      "unit": "image",
+      "units": 30,
+      "resamples": 2000,
+      "alpha": 0.05,
+      "delta": -0.04140127388535031,
+      "ci_low": -0.06734006734006737,
+      "ci_high": -0.016024361022364278
+    }
+  ],
+  "selection": null,
+  "gates": [],
+  "gates_status": "none",
+  "all_gates_passed": null,
+  "sealed_suites": [],
+  "models_deployed": false
+}

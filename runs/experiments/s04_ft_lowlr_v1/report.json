@@ -1,0 +1,493 @@
+{
+  "name": "s04_ft_lowlr_v1",
+  "purpose": "Fine-tune simreal_ft_lowlr_v1 with reviewed train_s04 (40 imgs x2) + draft_boot_v2 (67 imgs x1); evaluate vs baseline on s02_unseen30.",
+  "generated_at": "2026-12-17T10:04:15.657729+00:00",
+  "experiment_sha256": "50e47f24f70f745918fa710a19d12e70f362c9fad5b1b1b7f570a67e9168a427",
+  "training": {
+    "command": [
+      "D:\\sorting\\smart-sorting\\vision\\scripts\\train_seg.py",
+      "--data",
+      "D:\\sorting\\smart-sorting\\dataset\\suites\\s04_ft_mix_v1\\data.yaml",
+      "--model",
+      "D:\\sorting\\smart-sorting\\runs\\experiments\\simreal_ft_lowlr_v1\\train\\weights\\best.pt",
+      "--project",
+      "D:\\sorting\\smart-sorting\\runs\\experiments\\s04_ft_lowlr_v1",
+      "--name",
+      "train",
+      "--epochs",
+      "25",
+      "--imgsz",
+      "640",
+      "--batch",
+      "8",
+      "--device",
+      "0",
+      "--threads",
+      "4",
+      "--workers",
+      "0",
+      "--cache",
+      "none",
+      "--seed",
+      "42",
+      "--lr0",
+      "0.00025",
+      "--patience",
+      "25",
+      "--warmup-epochs",
+      "2.0",
+      "--focused",
+      "--no-amp"
+    ],
+    "started_at": "2026-12-17T10:00:26.389233+00:00",
+    "finished_at": "2026-12-17T10:04:03.551982+00:00",
+    "best_sha256": "c08d8dcd4174710a116f214baa1eadb064ac24bf00437f3cf4128fe1d638b83e",
+    "last_sha256": "91c294183078cbfeed5739cd2e3658112fdc89e6e319418326b05a4c9eca0b13"
+  },
+  "candidates": {
+    "baseline_lowlr": {
+      "kind": "model",
+      "path": "runs/experiments/simreal_ft_lowlr_v1/train/weights/best.pt",
+      "model_sha256": "4e5feef1fab6d1e9e8829dfb1ced1d9480ade4a7fecdf473f9dc1491afb21d8d",
+      "settings": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "iou": 0.7,
+        "agnostic_nms": true,
+        "device": 0,
+        "retina_masks": true
+      }
+    },
+    "s04_ft_best": {
+      "kind": "trained",
+      "path": "train/weights/best.pt",
+      "model_sha256": "c08d8dcd4174710a116f214baa1eadb064ac24bf00437f3cf4128fe1d638b83e",
+      "settings": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "iou": 0.7,
+        "agnostic_nms": true,
+        "device": 0,
+        "retina_masks": true
+      }
+    }
+  },
+  "suites": {
+    "s02_unseen30": {
+      "dataset": "dataset/_peek/s02_unseen30",
+      "manifest_sha256": "5da7fdf34f34498c944e50706fe22539121c1ded9270ec0da07c1d134013da4f",
+      "rows": 30,
+      "role": "diagnostic"
+    }
+  },
+  "summaries": {
+    "baseline_lowlr": {
+      "s02_unseen30": {
+        "images": 30,
+        "instances": 313,
+        "strict_instance_score": 0.9076433121019108,
+        "missed_instances": 2,
+        "duplicate_detections": 0,
+        "spurious_detections": 1,
+        "false_positives_per_image": 0.03333333333333333,
+        "whole_scene_accuracy": 0.4,
+        "empty_images": 0,
+        "empty_images_with_detections": 0,
+        "empty_image_alarm_rate": null,
+        "boundary_iou_with_unmatched_zero": 0.7437600066910668,
+        "geometry": {
+          "matched_instances": 311,
+          "truth_instances": 313,
+          "unmatched_truth": 2,
+          "matched_mean_mask_iou": 0.9654649774392419,
+          "matched_mean_boundary_iou": 0.7485430292421347,
+          "boundary_iou_with_unmatched_zero": 0.7437600066910668,
+          "matched_mean_center_error_pixels": 0.8900903270608649,
+          "matched_p95_center_error_pixels": 2.1572007903724613,
+          "matched_mean_center_error_normalized": 0.001112612908826081
+        },
+        "per_class": {
+          "cylinder": {
+            "instances": 59,
+            "clean_correct": 58,
+            "clean_instance_accuracy": 0.9830508474576272,
+            "missed": 0
+          },
+          "cube": {
+            "instances": 53,
+            "clean_correct": 51,
+            "clean_instance_accuracy": 0.9622641509433962,
+            "missed": 0
+          },
+          "cuboid": {
+            "instances": 32,
+            "clean_correct": 29,
+            "clean_instance_accuracy": 0.90625,
+            "missed": 0
+          },
+          "tri_prism": {
+            "instances": 30,
+            "clean_correct": 23,
+            "clean_instance_accuracy": 0.7666666666666667,
+            "missed": 0
+          },
+          "pent_prism": {
+            "instances": 29,
+            "clean_correct": 20,
+            "clean_instance_accuracy": 0.6896551724137931,
+            "missed": 0
+          },
+          "hex_prism": {
+            "instances": 27,
+            "clean_correct": 25,
+            "clean_instance_accuracy": 0.9259259259259259,
+            "missed": 0
+          },
+          "cone": {
+            "instances": 29,
+            "clean_correct": 27,
+            "clean_instance_accuracy": 0.9310344827586207,
+            "missed": 2
+          },
+          "tetrahedron": {
+            "instances": 30,
+            "clean_correct": 29,
+            "clean_instance_accuracy": 0.9666666666666667,
+            "missed": 0
+          },
+          "sphere": {
+            "instances": 24,
+            "clean_correct": 23,
+            "clean_instance_accuracy": 0.9583333333333334,
+            "missed": 0
+          }
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            58,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            51,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            29,
+            1,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            23,
+            0,
+            0,
+            1,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            5,
+            20,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            25,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            27,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            29,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            23
+          ]
+        ],
+        "scores_by_threshold": {
+          "0.5": {
+            "strict_instance_score": 0.9076433121019108,
+            "missed_instances": 2,
+            "duplicate_detections": 0,
+            "spurious_detections": 1
+          }
+        },
+        "median_inference_seconds": 0.016917799999646377,
+        "groups": {}
+      }
+    },
+    "s04_ft_best": {
+      "s02_unseen30": {
+        "images": 30,
+        "instances": 313,
+        "strict_instance_score": 0.8503184713375797,
+        "missed_instances": 1,
+        "duplicate_detections": 0,
+        "spurious_detections": 1,
+        "false_positives_per_image": 0.03333333333333333,
+        "whole_scene_accuracy": 0.2,
+        "empty_images": 0,
+        "empty_images_with_detections": 0,
+        "empty_image_alarm_rate": null,
+        "boundary_iou_with_unmatched_zero": 0.7598057102184165,
+        "geometry": {
+          "matched_instances": 312,
+          "truth_instances": 313,
+          "unmatched_truth": 1,
+          "matched_mean_mask_iou": 0.9667747178241621,
+          "matched_mean_boundary_iou": 0.762240984930655,
+          "boundary_iou_with_unmatched_zero": 0.7598057102184165,
+          "matched_mean_center_error_pixels": 0.8418510199133373,
+          "matched_p95_center_error_pixels": 2.128842475394701,
+          "matched_mean_center_error_normalized": 0.0010523137748916715
+        },
+        "per_class": {
+          "cylinder": {
+            "instances": 59,
+            "clean_correct": 57,
+            "clean_instance_accuracy": 0.9661016949152542,
+            "missed": 0
+          },
+          "cube": {
+            "instances": 53,
+            "clean_correct": 52,
+            "clean_instance_accuracy": 0.9811320754716981,
+            "missed": 0
+          },
+          "cuboid": {
+            "instances": 32,
+            "clean_correct": 28,
+            "clean_instance_accuracy": 0.875,
+            "missed": 0
+          },
+          "tri_prism": {
+            "instances": 30,
+            "clean_correct": 15,
+            "clean_instance_accuracy": 0.5,
+            "missed": 1
+          },
+          "pent_prism": {
+            "instances": 29,
+            "clean_correct": 15,
+            "clean_instance_accuracy": 0.5172413793103449,
+            "missed": 0
+          },
+          "hex_prism": {
+            "instances": 27,
+            "clean_correct": 25,
+            "clean_instance_accuracy": 0.9259259259259259,
+            "missed": 0
+          },
+          "cone": {
+            "instances": 29,
+            "clean_correct": 29,
+            "clean_instance_accuracy": 1.0,
+            "missed": 0
+          },
+          "tetrahedron": {
+            "instances": 30,
+            "clean_correct": 26,
+            "clean_instance_accuracy": 0.8666666666666667,
+            "missed": 0
+          },
+          "sphere": {
+            "instances": 24,
+            "clean_correct": 20,
+            "clean_instance_accuracy": 0.8333333333333334,
+            "missed": 0
+          }
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            57,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            52,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            28,
+            0,
+            1,
+            2,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            15,
+            0,
+            0,
+            3,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            11,
+            2,
+            15,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            25,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            29,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            26,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            20
+          ]
+        ],
+        "scores_by_threshold": {
+          "0.5": {
+            "strict_instance_score": 0.8503184713375797,
+            "missed_instances": 1,
+            "duplicate_detections": 0,
+            "spurious_detections": 1
+          }
+        },
+        "median_inference_seconds": 0.0159991499986063,
+        "groups": {}
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "candidate": "s04_ft_best",
+      "baseline": "baseline_lowlr",
+      "suite": "s02_unseen30",
+      "unit": "image",
+      "units": 30,
+      "resamples": 2000,
+      "alpha": 0.05,
+      "delta": -0.0573248407643312,
+      "ci_low": -0.08889743589743591,
+      "ci_high": -0.023024428386540122
+    }
+  ],
+  "selection": null,
+  "gates": [],
+  "gates_status": "none",
+  "all_gates_passed": null,
+  "sealed_suites": [],
+  "models_deployed": false
+}

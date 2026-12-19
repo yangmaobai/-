@@ -1,0 +1,89 @@
+{
+  "name": "s05_ft_lowlr_v1",
+  "config": {
+    "name": "s05_ft_lowlr_v1",
+    "purpose": "Round 3 fine-tune from s04_ft_lowlr_v2 with 20mm train_s05_v1 (20x3) + 40mm train_s04_v2 (40x2) + draft_boot_v2 (67x1).",
+    "output": "runs/experiments/s05_ft_lowlr_v1",
+    "seed": 42,
+    "threads": 4,
+    "thresholds": [
+      0.5
+    ],
+    "suites": {
+      "s02_unseen30": {
+        "dataset": "dataset/_peek/s02_unseen30",
+        "role": "diagnostic"
+      }
+    },
+    "train": {
+      "data": "dataset/suites/s05_ft_mix_v1/data.yaml",
+      "manifest": "dataset/suites/s05_ft_mix_v1/manifest.jsonl",
+      "initial_model": "runs/experiments/s04_ft_lowlr_v2/train/weights/best.pt",
+      "epochs": 25,
+      "patience": 25,
+      "imgsz": 640,
+      "batch": 8,
+      "device": "0",
+      "threads": 4,
+      "workers": 0,
+      "cache": "none",
+      "lr0": 0.00025,
+      "warmup_epochs": 2.0
+    },
+    "candidates": {
+      "s04_ft_v2_best": {
+        "model": "runs/experiments/s04_ft_lowlr_v2/train/weights/best.pt",
+        "settings": {
+          "imgsz": 640,
+          "conf": 0.25,
+          "iou": 0.7,
+          "agnostic_nms": true,
+          "device": 0,
+          "retina_masks": true
+        }
+      },
+      "s05_ft_v1_best": {
+        "trained": "best",
+        "settings": {
+          "imgsz": 640,
+          "conf": 0.25,
+          "iou": 0.7,
+          "agnostic_nms": true,
+          "device": 0,
+          "retina_masks": true
+        }
+      }
+    },
+    "comparisons": [
+      {
+        "candidate": "s05_ft_v1_best",
+        "baseline": "s04_ft_v2_best",
+        "suite": "s02_unseen30"
+      }
+    ]
+  },
+  "config_sha256": "23b0bc510f18f7da1dd0b0098d906b2ed3d414733a7ea2609255e8415662d751",
+  "code_sha256": {
+    "run_experiment.py": "40752b6e9a3763b44474e6893c0210ac30d032558cb4bc380965a452fb9242d3",
+    "evaluate_focused.py": "37bbb88d09d1dcdaf89059427ca71a10e0f92476f9ad6eeb3d000e75278dc94b",
+    "contour_quality.py": "3fe6988deb0f9fcbe079b4e64846441941315d7afe909d6e233fa77de1789834",
+    "run_contour_audit.py": "d7aa94ee2fd4da6c914e617ba2b52ee735870f4a68de6fabc20c1ef90f213407",
+    "shape_refiner.py": "b5541a54c25e4da81183c97e7038db60f22efefef95c8fe1f3cb00bfea944f06"
+  },
+  "suites": {
+    "s02_unseen30": {
+      "dataset": "dataset/_peek/s02_unseen30",
+      "manifest_sha256": "5da7fdf34f34498c944e50706fe22539121c1ded9270ec0da07c1d134013da4f",
+      "rows": 30,
+      "role": "diagnostic"
+    }
+  },
+  "train_manifest_sha256": "e73329463f62ed93a4ae19a93ae5459f4742f57235993fc05e53fb004f756dec",
+  "leakage_check": {
+    "s02_unseen30": {
+      "shared_images": 0,
+      "shared_groups": 1
+    }
+  },
+  "created_at": "2026-12-17T12:47:10.486357+00:00"
+}

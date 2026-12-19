@@ -1,0 +1,62 @@
+{
+  "name": "s04_ft_lowlr_v2",
+  "purpose": "Round 2 clean fine-tune from simreal_ft_lowlr_v1 with cleaned train_s04_v2 (40 imgs x2) + draft_boot_v2 (67 imgs x1); compare vs baseline on s02_unseen30.",
+  "output": "runs/experiments/s04_ft_lowlr_v2",
+  "seed": 42,
+  "threads": 4,
+  "thresholds": [
+    0.5
+  ],
+  "suites": {
+    "s02_unseen30": {
+      "dataset": "dataset/_peek/s02_unseen30",
+      "role": "diagnostic"
+    }
+  },
+  "train": {
+    "data": "dataset/suites/s04_ft_mix_v2/data.yaml",
+    "manifest": "dataset/suites/s04_ft_mix_v2/manifest.jsonl",
+    "initial_model": "runs/experiments/simreal_ft_lowlr_v1/train/weights/best.pt",
+    "epochs": 25,
+    "patience": 25,
+    "imgsz": 640,
+    "batch": 8,
+    "device": "0",
+    "threads": 4,
+    "workers": 0,
+    "cache": "none",
+    "lr0": 0.00025,
+    "warmup_epochs": 2.0
+  },
+  "candidates": {
+    "baseline_lowlr": {
+      "model": "runs/experiments/simreal_ft_lowlr_v1/train/weights/best.pt",
+      "settings": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "iou": 0.7,
+        "agnostic_nms": true,
+        "device": 0,
+        "retina_masks": true
+      }
+    },
+    "s04_ft_v2_best": {
+      "trained": "best",
+      "settings": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "iou": 0.7,
+        "agnostic_nms": true,
+        "device": 0,
+        "retina_masks": true
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "candidate": "s04_ft_v2_best",
+      "baseline": "baseline_lowlr",
+      "suite": "s02_unseen30"
+    }
+  ]
+}

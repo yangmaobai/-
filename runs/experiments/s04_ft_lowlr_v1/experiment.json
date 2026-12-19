@@ -1,0 +1,89 @@
+{
+  "name": "s04_ft_lowlr_v1",
+  "config": {
+    "name": "s04_ft_lowlr_v1",
+    "purpose": "Fine-tune simreal_ft_lowlr_v1 with reviewed train_s04 (40 imgs x2) + draft_boot_v2 (67 imgs x1); evaluate vs baseline on s02_unseen30.",
+    "output": "runs/experiments/s04_ft_lowlr_v1",
+    "seed": 42,
+    "threads": 4,
+    "thresholds": [
+      0.5
+    ],
+    "suites": {
+      "s02_unseen30": {
+        "dataset": "dataset/_peek/s02_unseen30",
+        "role": "diagnostic"
+      }
+    },
+    "train": {
+      "data": "dataset/suites/s04_ft_mix_v1/data.yaml",
+      "manifest": "dataset/suites/s04_ft_mix_v1/manifest.jsonl",
+      "initial_model": "runs/experiments/simreal_ft_lowlr_v1/train/weights/best.pt",
+      "epochs": 25,
+      "patience": 25,
+      "imgsz": 640,
+      "batch": 8,
+      "device": "0",
+      "threads": 4,
+      "workers": 0,
+      "cache": "none",
+      "lr0": 0.00025,
+      "warmup_epochs": 2.0
+    },
+    "candidates": {
+      "baseline_lowlr": {
+        "model": "runs/experiments/simreal_ft_lowlr_v1/train/weights/best.pt",
+        "settings": {
+          "imgsz": 640,
+          "conf": 0.25,
+          "iou": 0.7,
+          "agnostic_nms": true,
+          "device": 0,
+          "retina_masks": true
+        }
+      },
+      "s04_ft_best": {
+        "trained": "best",
+        "settings": {
+          "imgsz": 640,
+          "conf": 0.25,
+          "iou": 0.7,
+          "agnostic_nms": true,
+          "device": 0,
+          "retina_masks": true
+        }
+      }
+    },
+    "comparisons": [
+      {
+        "candidate": "s04_ft_best",
+        "baseline": "baseline_lowlr",
+        "suite": "s02_unseen30"
+      }
+    ]
+  },
+  "config_sha256": "ffca51d44c012aaf6a2f60dfc394e0a99f16ba0302e4d37b9db3c592374c7fce",
+  "code_sha256": {
+    "run_experiment.py": "40752b6e9a3763b44474e6893c0210ac30d032558cb4bc380965a452fb9242d3",
+    "evaluate_focused.py": "37bbb88d09d1dcdaf89059427ca71a10e0f92476f9ad6eeb3d000e75278dc94b",
+    "contour_quality.py": "3fe6988deb0f9fcbe079b4e64846441941315d7afe909d6e233fa77de1789834",
+    "run_contour_audit.py": "d7aa94ee2fd4da6c914e617ba2b52ee735870f4a68de6fabc20c1ef90f213407",
+    "shape_refiner.py": "b5541a54c25e4da81183c97e7038db60f22efefef95c8fe1f3cb00bfea944f06"
+  },
+  "suites": {
+    "s02_unseen30": {
+      "dataset": "dataset/_peek/s02_unseen30",
+      "manifest_sha256": "5da7fdf34f34498c944e50706fe22539121c1ded9270ec0da07c1d134013da4f",
+      "rows": 30,
+      "role": "diagnostic"
+    }
+  },
+  "train_manifest_sha256": "449365513f990b57a7a2fe32fc8929802ccbef3dd3ebe84207a26cf19f60c83f",
+  "leakage_check": {
+    "s02_unseen30": {
+      "shared_images": 0,
+      "shared_groups": 1
+    }
+  },
+  "created_at": "2026-12-17T10:00:26.387055+00:00"
+}
