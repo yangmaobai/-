@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网页标定</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#111;color:#eee}
+#topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:#1a1d24;border-bottom:1px solid #333}
+.stat{display:inline-flex;align-items:baseline;gap:6px;background:#242832;border:1px solid #383e4c;border-radius:6px;padding:4px 10px}
+.stat .lbl{color:#9aa4b2;font-size:12px}
+.stat .val{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+.stat .sub{color:#8c96a6;font-size:12px;font-variant-numeric:tabular-nums}
+#wrap{display:flex;gap:12px;padding:10px;flex-wrap:wrap;align-items:flex-start}
+#view{position:sticky;top:52px;align-self:flex-start;flex:1 1 580px;max-width:960px}
+@media (max-width:980px){#view{position:static}}
+#img{width:100%;display:block;background:#222;cursor:crosshair}
+#ov{position:absolute;left:0;top:0;pointer-events:none}
+#panel{flex:0 0 380px}
+fieldset{border:1px solid #444;margin:0 0 8px;padding:6px 8px}
+legend{color:#9cf;font-weight:600}
+button{margin:2px;padding:6px 9px;background:#333;color:#eee;border:1px solid #666;border-radius:4px;cursor:pointer}
+button:hover{background:#444} button.on{background:#264;border-color:#4a6} button.warn{background:#633}
+button:disabled{opacity:.55;cursor:default}
+#hint{color:#fd6;min-height:2.6em} #mode{color:#9cf}
+table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid #333;padding:2px 4px;text-align:right}
+.bad{color:#f66}.ok{color:#6f6}
+</style></head><body>
+<div id="topbar">
+ <span class="stat"><span class="lbl">天车位置</span><span class="val" id="topPos">未知</span></span>
+ <span class="stat"><span class="lbl">升降高度</span><span class="val" id="topLift">- µs</span><span class="sub" id="topLiftSub"></span></span>
+ <span class="stat"><span class="lbl">夹爪开合</span><span class="val" id="topGrip">- µs</span></span>
+ <span class="stat"><span class="lbl">转台</span><span class="val" id="topSlot">-</span></span>
+ <span class="stat"><span class="lbl">通信</span><span class="val" id="topAlive">-</span></span>
+</div>
+<div id="wrap">
+ <div id="view"><img id="img" alt="相机"><canvas id="ov"></canvas>
+  <div id="mode"></div><div id="hint"></div></div>
+ <div id="panel">
+  <fieldset><legend>天车点动（按住连续走）</legend>
+   步长 <select id="step"><option value="5">0.5 mm</option><option value="20" selected>2 mm</option><option value="100">10 mm</option></select>
+   <button id="lim">软限位</button><button id="home">回零点</button><button id="zero" class="warn">设零点</button><br>
+   <button data-jog="X,-1">X−</button><button data-jog="X,1">X+</button>
+   <button data-jog="Y,-1">Y−</button><button data-jog="Y,1">Y+</button></fieldset>
+  <fieldset><legend>升降 / 夹爪</legend>
+   <button data-op='lift' data-a='{"to":"top"}'>升到顶</button><button data-op='lift' data-a='{"to":"bottom"}'>降到底</button>
+   <button data-op='lift' data-a='{"delta":50}'>+50µs</button><button data-op='lift' data-a='{"delta":10}'>+10µs</button><button data-op='lift' data-a='{"delta":-10}'>−10µs</button><button data-op='lift' data-a='{"delta":-50}'>−50µs</button><br>
+   <hr style="border:0;border-top:1px solid #333;margin:5px 0">
+   <b>分档抓取高度（大块 / 大圆锥 / 小块）：</b><br>
+   40mm 大块：<input id="pk40" size="4"> µs <button id="pk40set">应用</button><button data-op='grip_save_slot' data-a='{"size":40,"kind":"pick"}'>设为当前</button><button data-op='lift' data-a='{"to":"pick","size":40}'>降到此高度</button><br>
+   40mm 大圆锥：<input id="pkc" size="4"> µs <button id="pkcset">应用</button><button data-op='grip_save_slot' data-a='{"size":"cone","kind":"pick"}'>设为当前</button><button data-op='lift' data-a='{"to":"pick","size":"cone"}'>降到此高度</button><br>
+   20mm 小块：<input id="pk20" size="4"> µs <button id="pk20set">应用</button><button data-op='grip_save_slot' data-a='{"size":20,"kind":"pick"}'>设为当前</button><button data-op='lift' data-a='{"to":"pick","size":20}'>降到此高度</button><br>
+   <hr style="border:0;border-top:1px solid #333;margin:5px 0">
+   夹爪微调：<button data-op='grip_adj' data-a='{"delta":50}'>+50µs</button><button data-op='grip_adj' data-a='{"delta":20}'>+20µs</button><button data-op='grip_adj' data-a='{"delta":-20}'>−20µs</button><button data-op='grip_adj' data-a='{"delta":-50}'>−50µs</button> <span id="gripv"></span><br>
+   <b>40mm 夹爪：</b><button data-op='grip' data-a='{"size":40,"open":true}'>张开</button><button data-op='grip' data-a='{"size":40,"open":false}'>闭合</button>
+   <button data-op='grip_save_slot' data-a='{"size":40,"kind":"open"}'>设为张开</button><button data-op='grip_save_slot' data-a='{"size":40,"kind":"close"}'>设为闭合</button><br><small id="g40v"></small><br>
+   <b>40mm 大圆锥：</b><input id="gcone" size="4"> µs <button id="gconeset">应用</button><button data-op='grip' data-a='{"size":"cone","open":false}'>闭合</button><button data-op='grip_save_slot' data-a='{"size":"cone","kind":"close"}'>设为闭合</button><br><small id="gconev"></small><br>
+   <b>20mm 夹爪：</b><button data-op='grip' data-a='{"size":20,"open":true}'>张开</button><button data-op='grip' data-a='{"size":20,"open":false}'>闭合</button>
+   <button data-op='grip_save_slot' data-a='{"size":20,"kind":"open"}'>设为张开</button><button data-op='grip_save_slot' data-a='{"size":20,"kind":"close"}'>设为闭合</button><br><small id="g20v"></small><br>
+   <hr style="border:0;border-top:1px solid #333;margin:5px 0">
+   升降范围：<button data-op='lift_limit' data-a='{"which":"min"}'>设为最低</button><button data-op='lift_limit' data-a='{"which":"max"}'>设为最高</button>
+   <input id="lflo" size="4"> ~ <input id="lfhi" size="4"> <button id="lfset">应用</button><button data-op='lift_limit' data-a='{"reset":true}'>默认</button><br>
+   40/20视觉分界：<input id="szsplit" size="4"> mm <button id="szset">应用</button><button data-op='size_split' data-a='{"reset":true}'>默认</button></fieldset>
+  <fieldset><legend>测试</legend>
+   测试规格：<select id="testSz"><option value="40" selected>40mm 大块</option><option value="cone">40mm 大圆锥</option><option value="20">20mm 小块</option></select>
+   <button id="test">测试模式：点画面</button><button data-op='go_park'>回停靠点</button></fieldset>
+  <fieldset id="turntable" disabled><legend>转台</legend>
+   <div id="turnSlot">等待 STM32 格位回报</div>
+   <div>正转 <button type="button" data-turn="60">60°</button><button type="button" data-turn="120">120°</button><button type="button" data-turn="300">300°</button></div>
+   <div>反转 <button type="button" data-turn="-60">60°</button><button type="button" data-turn="-120">120°</button><button type="button" data-turn="-300">300°</button></div>
+   <small>300° 按同方向分三段转动。</small>
+   <div><label>目标格位 <select id="turnTarget"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+   <button type="button" id="turnToSlot">就近转到该格</button></div></fieldset>
+  <fieldset><legend>XY 限位</legend>
+   <div id="limtxt"></div>
+   点动到边界后按：<button data-op='limit' data-a='{"which":"xmin"}'>记为 X最小</button><button data-op='limit' data-a='{"which":"xmax"}'>记为 X最大</button>
+   <button data-op='limit' data-a='{"which":"ymin"}'>记为 Y最小</button><button data-op='limit' data-a='{"which":"ymax"}'>记为 Y最大</button><br>
+   或手填（mm）：X <input id="lx0" size="4"> ~ <input id="lx1" size="4"> Y <input id="ly0" size="4"> ~ <input id="ly1" size="4">
+   <button id="limset">应用</button><button data-op='limit' data-a='{"reset":true}'>恢复默认</button></fieldset>
+  <fieldset><legend>其它记录（再按一次确认）</legend>
+   <button data-rec="park">停靠点</button><button data-rec="safe">安全高度</button>
+   <button data-rec="drop">投放孔</button><button data-rec="pick">抓取高度</button><div id="rec"></div></fieldset>
+  <fieldset><legend>放块标定（推荐）</legend>
+   标定物块：<button id="bcsz40" data-op='bc_size' data-a='{"size":40}'>40mm 大块</button><button id="bcsz20" data-op='bc_size' data-a='{"size":20}'>20mm 小块</button><br>
+   <span id="bcdesc">夹爪夹一个 40 mm 正方体，天车走 4×4 网格自动放块、拍照、找块中心。</span><br>
+   <button data-op='bc_corner' data-a='{"idx":0}'>角 1</button><button data-op='bc_corner' data-a='{"idx":1}'>角 2</button>
+   <button data-op='bc_dry'>试走（不放块）</button><button data-op='bc_start' class="on">开始</button><button data-op='bc_pause' title="拍完当前这一点的照片后才停，拍照前别碰块">暂停/继续</button><button data-op='bc_stop' class="warn">停止</button>
+   <br><small>要动手摆块：按「暂停/继续」，等它拍完这一点的照片、停下后再动；块偏太多或没找到会自动停。</small>
+   <div id="bc"></div><div id="fit20"></div><img id="bcimg" style="width:100%;display:none" alt="最近一张放块照片">
+   <div id="rvbox"><b>照片标点</b>：点下面的编号，左边大图换成那张照片。<b>在照片上点块顶面（浅色正方形）的中心</b>，放大镜里点更准，方向键每次挪 1 像素。紫十字 = 自动找到的位置（预填），绿十字 = 现在用的位置。
+    <div id="rvlist"></div>
+    <canvas id="mag" width="240" height="240" style="display:none;cursor:crosshair;border:1px solid #666"></canvas><br>
+    <button id="rvlive">回实时画面</button><button id="rvnext">下一张</button><button id="rvauto">用自动结果</button><button data-op='bc_refit' class="on">重新拟合</button></div></fieldset>
+  <fieldset><legend>对点标定（后备）</legend>
+   <button data-op='rec'>记录点（先降到圆点上）</button><br>
+   <button data-op='confirm' class="on">确认</button><button data-op='cancel'>放弃</button><button data-op='undo' class="warn">撤销末点</button>
+   <div id="fit"></div><table id="pts"></table></fieldset>
+ </div></div>
+<script>
+const K=new URLSearchParams(location.search).get('k')||'';
+const $=id=>document.getElementById(id);
+let turnConnected=false;
+let rv=null,rvImg=null,limInit=false,lastLf='',lastPk='',lastCone='',lastSplit='',S=null,testMode=false,busy=false,armed=null,photoSeq=-1,bcN=0;
+function updateTurnButtons(){
+  const slot=S?.pos?.slot;
+  $('turntable').disabled=busy||!turnConnected||!S?.alive||!Number.isInteger(slot)||slot<0||slot>5||['running','paused'].includes(S?.bc?.state);
+}
+async function op(name,args){
+  if(busy)return null; busy=true; updateTurnButtons();
+  try{const r=await fetch('/op?k='+K,{method:'POST',body:JSON.stringify({op:name,args:args||{}})});
+      const j=await r.json(); if(j.state)show(j.state); if(!j.ok)$('hint').textContent='失败：'+j.error; return j;}
+  catch(e){$('hint').textContent='连接失败：'+e;return null}
+  finally{busy=false;updateTurnButtons()}}
+function show(s){turnConnected=true;S=s;const p=s.pos;
+  $('turnSlot').textContent=p?'STM32 回报格位 '+p.slot+'（0–5）':'等待格位回报';
+  updateTurnButtons();
+  $('topPos').textContent=p?`X ${p.x.toFixed(1)}  Y ${p.y.toFixed(1)} mm`:'未知';
+  $('topLift').textContent=`${s.lift??'-'} µs`;
+  $('topLiftSub').textContent=`(${s.lift_lo}~${s.lift_hi})`;
+  $('topLift').title=`范围 ${s.lift_lo}~${s.lift_hi} µs，记录点需 ≤ ${s.rec_lift_max}`;
+  $('topGrip').textContent=`${s.grip??'-'} µs`;
+  $('topSlot').textContent=p?`格位 ${p.slot}`:'-';
+  $('topAlive').innerHTML=`<span class="${s.alive?'ok':'bad'}">${s.alive?'正常':'无应答'}</span>`;
+  $('hint').textContent=s.hint||'';
+  $('limtxt').textContent=`当前限位 X ${s.limits[0]}~${s.limits[1]}，Y ${s.limits[2]}~${s.limits[3]} mm`+(s.user_limits?'（自定义）':'（固件默认）');
+  const lfKey=s.lift_lo+','+s.lift_hi;
+  if(lfKey!==lastLf&&document.activeElement!==$('lflo')&&document.activeElement!==$('lfhi')){$('lflo').value=s.lift_lo;$('lfhi').value=s.lift_hi;lastLf=lfKey}
+  if(!limInit){limInit=true;['lx0','lx1','ly0','ly1'].forEach((id,i)=>$(id).value=s.limits[i])} $('lim').className=s.lim?'on':'warn'; $('lim').textContent=s.lim?'软限位：开':'软限位：关';
+  $('mode').textContent=rv!==null?'回看第 '+rv+' 张放块照片：点块顶面（浅色正方形）的中心':s.pending?'照片：点圆点中心，再按「确认」':(testMode?'测试模式：点画面上任意位置，夹爪过去并降到抓取高度':'实时画面');
+  const f=s.fit; $('fit').innerHTML=f?`留一误差 <b class="${f.loo_max_mm<=2?'ok':'bad'}">${f.loo_rms_mm} mm（最大 ${f.loo_max_mm}）</b>，拟合 ${f.fit_rms_mm}`:`点数 ${s.points.length}（满 6 个算误差）`;
+  $('pts').innerHTML='<tr><th>#</th><th>X</th><th>Y</th><th>µs</th><th>留一</th></tr>'+s.points.map(q=>`<tr><td>${q.id}</td><td>${q.x.toFixed(1)}</td><td>${q.y.toFixed(1)}</td><td>${q.lift_us}</td><td class="${q.loo_mm>2?'bad':''}">${q.loo_mm??''}</td></tr>`).join('');
+  $('gripv').textContent=`现在 ${s.grip??'-'} µs`;
+  const gs=s.grip_by_size||{}; const g40=gs['40']||{},g20=gs['20']||{};
+  const pk40v=g40.pick??s.pick_us??'', pkcv=g40.cone_pick??pk40v, pk20v=g20.pick??s.pick_us??'';
+  const pkKey=pk40v+','+pkcv+','+pk20v;
+  if(pkKey!==lastPk&&document.activeElement!==$('pk40')&&document.activeElement!==$('pkc')&&document.activeElement!==$('pk20')){$('pk40').value=pk40v;$('pkc').value=pkcv;$('pk20').value=pk20v;lastPk=pkKey}
+  const gcKey=String(g40.cone_close??1250);
+  if(gcKey!==lastCone&&document.activeElement!==$('gcone')){$('gcone').value=gcKey;lastCone=gcKey}
+  $('g40v').textContent=`→ 开 ${g40.open??'-'} / 合 ${g40.close??'-'} / 降 ${g40.pick??s.pick_us??'-'} µs`;
+  $('gconev').textContent=`→ 开 ${g40.open??'-'} / 锥合 ${g40.cone_close??1250} / 锥降 ${g40.cone_pick??g40.pick??s.pick_us??'-'} µs`;
+  $('g20v').textContent=`→ 开 ${g20.open??'-'} / 合 ${g20.close??'-'} / 降 ${g20.pick??s.pick_us??'-'} µs`;
+  const spKey=String(s.size_split_mm??35);
+  if(spKey!==lastSplit&&document.activeElement!==$('szsplit')){$('szsplit').value=spKey;lastSplit=spKey}
+  $('rec').textContent=`停靠 ${s.park||'-'}  投放 ${s.drop||'-'}  安全 ${s.safe_us??'-'}  抓取 ${s.pick_us??'-'}`;
+  const b=s.bc; const bsz=b.size||40;
+  $('bcsz40').className=bsz===40?'on':''; $('bcsz20').className=bsz===20?'on':'';
+  $('bcdesc').textContent=bsz===20?'先点 20mm「闭合」夹住 20mm 方块再点「开始」（只更新小块矩阵，不覆盖 40mm）。':'先点 40mm「闭合」夹住 40mm 正方体再点「开始」，走 4×4 网格自动标定。';
+  $('bc').textContent=`[${bsz}mm] 角1 ${b.corners[0]||'-'}  角2 ${b.corners[1]||'-'}  状态 ${b.state} ${b.i}/${b.n} ${b.msg||''}${b.pause_req?'（拍完这点照片后暂停）':''}`+(s.method==='block40'?'（40mm来自放块）':'');
+  $('fit20').innerHTML=s.fit_20?`20mm 标定：留一 <b class="${(s.fit_20.loo_max_mm||0)<=2?'ok':'bad'}">${s.fit_20.loo_rms_mm} mm（最大 ${s.fit_20.loo_max_mm}）</b>，点数 ${s.fit_20.points}`:'20mm 标定：未做（暂沿用 40mm 矩阵）';
+  $('rvlist').innerHTML=b.results.map(r=>{const ex=r.problem&&r.problem!=='没找到块';const col=ex?'#555':(r.px?(r.manual?'#264':'#535'):'#633');
+    return `<button style="background:${col}${r.id===rv?';outline:2px solid #fd6':''}" onclick="review(${r.id})" title="${ex?'放下时滑得太多，不参与':(r.manual?'人工标的':'自动找的')}">B${r.id}</button>`}).join('');
+  const bcKey=bsz+':'+b.results.length;
+  if(!b.results.length){bcN='';$('bcimg').style.display='none'}
+  else if(bcKey!==bcN){bcN=bcKey;$('bcimg').style.display='block';$('bcimg').src='/bc.jpg?k='+K+'&sz='+bsz+'&n='+b.results.length}
+  if(s.pending&&s.photo_seq!==photoSeq){photoSeq=s.photo_seq;$('img').src='/photo.jpg?k='+K+'&s='+photoSeq}
+  draw()}
+function draw(){const c=$('ov'),im=$('img');c.width=im.clientWidth;c.height=im.clientHeight;
+  c.style.width=im.clientWidth+'px';c.style.height=im.clientHeight+'px';   // 12-06：画布曾按整个 #view（含下面两行字）拉伸，十字整体偏下
+ if(!S)return;
+  const k=c.width/S.camera[0],g=c.getContext('2d');
+  const cross=(p,col,t)=>{if(!p)return;g.strokeStyle=col;g.lineWidth=2;const x=p[0]*k,y=p[1]*k;g.beginPath();g.moveTo(x-9,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y+9);g.stroke();if(t){g.fillStyle=col;g.fillText(t,x+6,y-6)}};
+  if(rv!==null){const r=S.bc.results.find(q=>q.id===rv);if(r){cross(r.auto_px,'#f0f','自动');cross(r.px,'#3f3','B'+r.id)}drawMag();return}
+  S.points.forEach(q=>cross(q.px,'#3f3',String(q.id)));
+  S.bc.results.forEach(r=>cross(r.px,'#f0f','B'+r.id));
+  if(S.pending){cross(S.tap,'#f33');cross(S.refined,'#39f')}
+  if(S.test&&!S.pending)cross(S.test.px,'#fc3','测')}
+function syncTop(){const tb=$('topbar'),vw=$('view');if(tb&&vw)vw.style.top=(tb.offsetHeight+6)+'px'}
+window.addEventListener('resize',syncTop);syncTop();
+async function loop(){ if(!(S&&S.pending)&&rv===null){const im=new Image();im.onload=()=>{if(!(S&&S.pending)&&rv===null){$('img').src=im.src;}};im.src='/live.jpg?k='+K+'&t='+Date.now()}
+  try{const r=await fetch('/state?k='+K);if(r.ok)show(await r.json());else {turnConnected=false;updateTurnButtons();$('topAlive').innerHTML='<span class="bad">口令失效</span>';$('hint').textContent='口令不对：请重新打开桌面网页标定'}}catch(e){turnConnected=false;updateTurnButtons();$('topAlive').innerHTML='<span class="bad">断开</span>';$('turnSlot').textContent='等待重新连接'}
+  setTimeout(loop,300)}
+$('img').onload=draw;
+$('img').onclick=e=>{if(!S)return;const r=e.target.getBoundingClientRect(),k=S.camera[0]/r.width;
+  if(rv!==null){op('bc_mark',{id:rv,x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k});return}
+  const x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+  if(S.pending)op('tap',{x,y}); else if(testMode){const v=$('testSz').value; op('test',{x,y,size:v==='cone'?'cone':Number(v)})}};
+document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>op(b.dataset.op,b.dataset.a?JSON.parse(b.dataset.a):{}));
+document.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{
+  if(!$('turntable').disabled)op('turn',{degrees:Number(b.dataset.turn),from_slot:S.pos.slot});
+});
+$('turnToSlot').onclick=()=>{
+  if(!$('turntable').disabled)op('turn',{target_slot:Number($('turnTarget').value),from_slot:S.pos.slot});
+};
+document.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const n=b.dataset.rec;
+  if(armed===n){armed=null;op(n)}else{armed=n;$('hint').textContent='再按一次「'+b.textContent+'」保存';setTimeout(()=>{if(armed===n)armed=null},2500)}});
+document.querySelectorAll('[data-jog]').forEach(b=>{let held=false;
+  const go=async()=>{const [ax,sg]=b.dataset.jog.split(',');while(held){const j=await op('jog',{axis:ax,d10:+sg*+$('step').value});if(!j||!j.ok)break}};
+  b.onpointerdown=e=>{held=true;b.setPointerCapture(e.pointerId);go()};b.onpointerup=b.onpointercancel=()=>{held=false}});
+$('limset').onclick=()=>op('limit',{values:['lx0','lx1','ly0','ly1'].map(id=>$(id).value)});
+$('lfset').onclick=()=>op('lift_limit',{values:[$('lflo').value,$('lfhi').value]});
+$('pk40set').onclick=()=>op('grip_save_slot',{size:40,kind:'pick',value:$('pk40').value});
+$('pkcset').onclick=()=>op('grip_save_slot',{size:'cone',kind:'pick',value:$('pkc').value});
+$('pk20set').onclick=()=>op('grip_save_slot',{size:20,kind:'pick',value:$('pk20').value});
+$('gconeset').onclick=()=>op('grip_save_slot',{size:'cone',kind:'close',value:$('gcone').value});
+$('szset').onclick=()=>op('size_split',{value:$('szsplit').value});
+$('lim').onclick=()=>op('lim',{on:!(S&&S.lim)});
+$('zero').onclick=()=>{if(confirm('夹爪已经对准零点标记了吗？设零点后之前记的点都要按新零点重做。'))op('zero')};
+$('home').onclick=()=>{if(confirm('先升到安全高度，再走到零点 (0, 0)。路上没有东西挡着吗？'))op('go_home')};
+$('test').onclick=()=>{testMode=!testMode;$('test').className=testMode?'on':''};
+function review(id){rv=id;const sz=(S&&S.bc&&S.bc.size)||40;const src='/bcp.jpg?k='+K+'&sz='+sz+'&id='+id+'&t='+Date.now();$('img').src=src;rvImg=new Image();rvImg.onload=drawMag;rvImg.src=src;$('mag').style.display='inline-block';$('mode').textContent='回看第 '+id+' 张放块照片：点块顶面中心';if(S)show(S)}
+function curPt(){if(!S||rv===null)return null;const r=S.bc.results.find(q=>q.id===rv);return r?(r.px||r.auto_px):null}
+const MZ=4,MS=60;
+function magOrigin(){const p=curPt()||[S.camera[0]/2,S.camera[1]/2];return [Math.max(0,Math.min(S.camera[0]-MS,p[0]-MS/2)),Math.max(0,Math.min(S.camera[1]-MS,p[1]-MS/2))]}
+function drawMag(){const c=$('mag');if(rv===null||!rvImg||!rvImg.complete||!S)return;const g=c.getContext('2d'),[ox,oy]=magOrigin();
+  g.imageSmoothingEnabled=false;g.drawImage(rvImg,ox,oy,MS,MS,0,0,MS*MZ,MS*MZ);const r=S.bc.results.find(q=>q.id===rv);if(!r)return;
+  const cr=(p,col)=>{if(!p)return;const x=(p[0]-ox)*MZ,y=(p[1]-oy)*MZ;g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x-14,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y+14);g.stroke()};
+  cr(r.auto_px,'#f0f');cr(r.px,'#3f3')}
+$('mag').onclick=e=>{if(rv===null)return;const b=e.target.getBoundingClientRect(),[ox,oy]=magOrigin();
+  op('bc_mark',{id:rv,x:ox+(e.clientX-b.left)/MZ,y:oy+(e.clientY-b.top)/MZ})};
+$('rvlive').onclick=()=>{rv=null;$('mag').style.display='none';if(S)show(S)};
+$('rvnext').onclick=()=>{if(!S||!S.bc.results.length)return;const ids=S.bc.results.map(r=>r.id);const i=ids.indexOf(rv);review(ids[(i+1)%ids.length])};
+$('rvauto').onclick=()=>{if(rv!==null)op('bc_auto',{id:rv})};
+document.addEventListener('keydown',e=>{if(rv===null||e.target.tagName==='INPUT')return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  const p=curPt();if(!d||!p)return;e.preventDefault();op('bc_mark',{id:rv,x:p[0]+d[0],y:p[1]+d[1]})});
+loop();
+</script></body></html>

@@ -1,0 +1,8 @@
+id: calib_web
+name: Calib Web
+name[zh]: 网页标定
+version: 0.1.0
+icon: icon.png
+author: user
+desc: Do the dot calibration from a PC browser (live camera, click dots, jog, lift, record)
+desc[zh]: 在电脑浏览器里做对点标定：大画面看相机、鼠标点圆点、点动、升降、记录
