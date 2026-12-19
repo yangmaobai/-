@@ -1,0 +1,8 @@
+id: calib_points
+name: Calib Points
+name[zh]: 对点标定
+version: 0.1.0
+icon: icon.png
+author: user
+desc: Map camera pixels to gantry coordinates by touching tray dots; record drop hole and lift heights
+desc[zh]: 夹爪逐点对准托盘圆点，拟合「像素 → 天车坐标」，并记录投放孔、安全高度和抓取高度

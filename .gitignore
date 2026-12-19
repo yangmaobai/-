@@ -1,0 +1,55 @@
+# ---- 第三方资料与大数据集（约 17 GB，不入库）----
+/reference/
+
+# ---- 第三方仓库压缩包（超过 GitHub 单文件限制）----
+**/yolov5-7.0.zip
+
+# ---- 合成数据（可由 vision/stage1 脚本复现）----
+/dataset/
+
+# ---- 训练产物：权重、导出模型、日志、可视化 ----
+/runs/segment/
+/yolo11n-seg.pt
+runs/**/*.pt
+runs/**/*.onnx
+runs/**/*.engine
+runs/**/*.tfevents*
+runs/**/events.out.tfevents.*
+runs/**/weights/
+runs/**/*.jpg
+runs/**/*.png
+runs/experiments/*/deploy/
+runs/experiments/*/deploy_maixcam2/
+runs/experiments/*/tmp_*/
+runs/experiments/**/*.tar
+runs/experiments/**/*.axmodel
+runs/experiments/**/*.npy
+
+# ---- 群聊/群文件导出（含第三方个人信息，不公开）----
+reference/群聊资料/群聊记录.txt
+reference/群聊资料/群聊记录.json
+reference/群聊资料/群文件清单.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+*.egg-info/
+
+# ---- 工具与系统 ----
+.workbuddy-ai/
+.DS_Store
+Thumbs.db
+*.log
+**/~$*
+
+# ---- 统一实验入口的逐图缓存（可由 run_experiment.py 重算）----
+runs/experiments/*/cache/
+/runs/yhj_reports/
+/jobs/
+/keys/
+/session_digest/
+
+# ---- Claude Code 个人设置（项目级共享设置在 .claude/settings.json）----
+.claude/settings.local.json

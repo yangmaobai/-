@@ -1,0 +1,24 @@
+# Keep bundled sample and result hashes stable across Windows/Linux checkouts.
+docs/stl_shape_v1_demo/** -text
+models/trained/stl_shape_focus_v2/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/三组专项数据冻结清单.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Frozen generator hashes refer to the LF source bytes used for this dataset.
+vision/scripts/make_focused_dataset.py text eol=lf
+vision/scripts/make_stl_synthetic.py text eol=lf
+
+# Double-click entry points must retain Windows command-file line endings.
+*.cmd text eol=crlf
+
+# Inference manifests validate runtime source bytes, so keep Python scripts LF.
+vision/scripts/*.py text eol=lf
+
+# Preserve the accepted release bundle's exact bytes, including mixed line endings.
+models/trained/stl_shape_joint_v4/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Flashable firmware images: keep exact bytes (SHA256SUMS.txt).
+firmware/f103_remote/release/** -text
+
+# Compiled board models: keep exact bytes (out/SHA256SUMS).
+models/deploy_maixcam2/out/*.axmodel binary
+models/deploy_maixcam2/out/*.mud -text

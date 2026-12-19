@@ -1,0 +1,55 @@
+diff --git a/firmware/f103_remote/f103_logic.c b/firmware/f103_remote/f103_logic.c
+index 6079683..3694e61 100644
+--- a/firmware/f103_remote/f103_logic.c
++++ b/firmware/f103_remote/f103_logic.c
+@@ -67,7 +67,7 @@ int f1_cmd_valid(const char *line)
+     static const char *const kExact[] = {
+         "?", "PS", "MD", "AT", "EN", "ST", "ZH", "GH", "ZQ", "SQ", "SO", "IT", "PG",
+         "LM", "LM0", "LM1", "LM?", "JGS", "JGX+", "JGX-", "JGY+", "JGY-",
+-        "TSTP", "TCLR", "QPID", "PSAVE", "TMODE,0", "TMODE,1", "TMODE,2", "TMODE?", "TB?", NULL
++        "TSTP", "TCLR", "QPID", "PSAVE", "TMODE,0", "TMODE,1", "TMODE,2", "TMODE?", "TB?", "TP?", NULL
+     };
+     unsigned k;
+ 
+diff --git a/stm32_snapshot/f103_remote/f103_remote_main.c b/stm32_snapshot/f103_remote/f103_remote_main.c
+index 7f4c49d..65b26b7 100644
+--- a/stm32_snapshot/f103_remote/f103_remote_main.c
++++ b/stm32_snapshot/f103_remote/f103_remote_main.c
+@@ -74,7 +74,7 @@
+ #define XY_RPM            120u           /* X/Y 速度 (双路分压供电后恢复双轴同速) */
+ #define XY_ACCEL          115u           /* X/Y 加减速 0~255 (略柔于 140 兼顾快与稳) */
+ #define XY_STAGGER_MS     30u            /* X/Y 双轴同时走时微错峰启动间隔(ms) */
+-#define TT_RPM            8u             /* 实测最优默认速度 8 RPM (60度约 1.55s, 含250ms停稳刹车) */
++#define TT_RPM            15u            /* 调速示例 15 RPM (请按 turntable_web 实机测速值替换; 原为 8u) */
+ #define TT_ACCEL          180u           /* 实测最优默认加减速档: 180 */
+ #define TT_DEG            60u            /* 每格 60 度 */
+ #define TT_FIN_CNT        0              /* 0 = 不分两段: 全程单段恒定速度走到位 */
+@@ -83,7 +83,7 @@
+ /* 到位立刻刹车: 末段(慢速贴合)走完的瞬间就发 0xFC, 而不是等 TT_WaitMs(t+t/2+300)
+  * 多等的那 400~500ms 正好是自激震荡成形的时间, 所以必须提前刹. */
+ #define TT_BRAKE_NOW      1              /* 1 = 转完发 0xFC 刹车(屏幕显示"刹车"、抱死、不自激); 0 = 编译关闭 */
+-#define TT_BRAKE_MARGIN_MS 450u          /* 默认到位停稳等待(ms), 兼顾大惯量转盘停稳后再回 DONE; 运行时可用 TB,<0|1>,<ms> 调整 */
++#define TT_BRAKE_MARGIN_MS 300u          /* 调速示例停稳等待 300ms (请按实机测速值替换; 原为 450u); 运行时可用 TB,<0|1>,<ms> 调整 */
+ 
+ /* 0 = 闭环相对(0xF3,双向); 1 = 开环相对(0xE2); 2 = 闭环绝对(0xF2,单向正转递增,零累积误差).
+  * 运行时可用 TMODE,0 / TMODE,1 / TMODE,2 立即切换(重启恢复此默认值). */
+@@ -2061,6 +2061,19 @@ static void Handle(char *line)
+         int32_t a;
+         int32_t b;
+ 
++        if (line[2] == '?')
++        {
++            char    ob[24];
++            uint8_t k;
++
++            ob[0] = 'T'; ob[1] = 'P'; ob[2] = ',';
++            k = PutInt(ob, 3u, (int32_t)s_tt_rpm);
++            ob[k] = ','; k++;
++            k = PutInt(ob, k, (int32_t)s_tt_acc);
++            ob[k] = '\n'; k++; ob[k] = 0;
++            Reply(ob);
++            return;
++        }
+         p = line + 2;
+         while (*p == ',') { p++; }
+         a = ParseInt(&p);
