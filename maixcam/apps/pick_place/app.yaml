@@ -1,0 +1,8 @@
+id: pick_place
+name: Pick Place
+name[zh]: 分拣程序
+version: 0.1.0
+icon: icon.png
+author: user
+desc: Tap a block on the camera view (or AUTO) to pick it and drop it into the hole
+desc[zh]: 拍照检测物块，点哪抓哪或自动连续抓取，投进投放孔
